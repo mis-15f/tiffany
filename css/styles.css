@@ -776,7 +776,7 @@ body::before {
 }
 .scene--photo::after {
   background: linear-gradient(to bottom,
-    rgba(6, 20, 28, .75) 0%, rgba(6, 20, 28, .45) 12%, rgba(6, 20, 28, .35) 25%, rgba(6, 20, 28, .55) 60%,
+    rgba(6, 20, 28, .75) 0%, rgba(6, 20, 28, .45) 12%, rgba(6, 20, 28, .5) 50%,
     rgba(6, 20, 28, .9) 90%, #06141c 100%);
 }
 .scene--venue::after {
@@ -785,7 +785,7 @@ body::before {
     rgba(6, 20, 28, .4) 70%, rgba(6, 20, 28, .85) 100%);
 }
 .scene > *:not(.scene__bg) { position: relative; z-index: 1; }
-.scene > .photo, .scene > .mist { position: absolute; }
+.scene > .mist { position: absolute; }
 .scene__bg {
   position: absolute;
   inset: 0;
@@ -798,37 +798,96 @@ body::before {
 /* El final del fondo anterior reflejado: la unión queda perfecta, sin corte */
 .scene__bg--flip { transform: scaleY(-1); }
 
-.scene--photo { aspect-ratio: 1080 / 2538; }
-.photo {
-  position: absolute;
-  left: -2%;
-  right: -2%;
-  top: 6%;
-  height: 84%;
-}
-.photo img {
+.scene--photo { aspect-ratio: 1057 / 2000; }
+.photo-bg, .silhouette {
+  position: absolute !important;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-  /* bordes que se desvanecen para fundirse con el fondo */
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.4) 14%, #000 32%, #000 70%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.4) 14%, #000 32%, #000 70%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  mask-composite: intersect;
 }
-.photo.reveal { transform: scale(1.04); transition-duration: 2s; }
-.photo.reveal.is-visible { transform: none; }
-.photo.is-visible img { animation: kenburns 22s ease-in-out infinite alternate; }
-@keyframes kenburns {
-  from { transform: scale(1); }
-  to   { transform: scale(1.06) translateY(-1%); }
+.photo-bg { z-index: 1; pointer-events: none; }
+
+/* Silueta superpuesta (mismo encuadre que la foto de fondo) */
+.silhouette {
+  z-index: 3 !important;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* solo la figura recibe toques, no el área transparente */
+  pointer-events: none;
 }
-.mist--photo { top: 78%; opacity: .45; }
+.silhouette img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  /* contorno de luz que respira */
+  animation: haloBreath 3.6s ease-in-out infinite;
+}
+@keyframes haloBreath {
+  0%, 100% { filter: drop-shadow(0 0 .6cqw rgba(255, 236, 170, .55)) drop-shadow(0 0 2.2cqw rgba(140, 220, 255, .25)); }
+  50%      { filter: drop-shadow(0 0 1.1cqw rgba(255, 236, 170, .95)) drop-shadow(0 0 4cqw rgba(140, 220, 255, .55)); }
+}
+.silhouette.is-magic img { animation: haloMagic 1.6s ease-out; }
+@keyframes haloMagic {
+  0%   { filter: drop-shadow(0 0 1cqw #fff) drop-shadow(0 0 6cqw rgba(255, 220, 140, 1)) brightness(1.25); }
+  100% { filter: drop-shadow(0 0 .6cqw rgba(255, 236, 170, .55)) drop-shadow(0 0 2.2cqw rgba(140, 220, 255, .25)) brightness(1); }
+}
+
+/* Chispas que recorren el contorno */
+.silhouette__spark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.silhouette__spark path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.spark-base {
+  stroke: rgba(255, 240, 200, .28);
+  stroke-width: 2;
+}
+.spark {
+  stroke: url(#sparkGold);
+  stroke-width: 9;
+  stroke-dasharray: 70 930;
+  filter: url(#sparkGlow);
+  animation: sparkRun 7s linear infinite;
+}
+.spark-core {
+  stroke: #fff;
+  stroke-width: 3.5;
+  stroke-dasharray: 22 978;
+  stroke-dashoffset: -48;
+  animation: sparkRunCore 7s linear infinite;
+}
+.spark--2 { animation-delay: -3.5s; }
+@keyframes sparkRun     { from { stroke-dashoffset: 0; }   to { stroke-dashoffset: -1000; } }
+@keyframes sparkRunCore { from { stroke-dashoffset: -48; } to { stroke-dashoffset: -1048; } }
+.silhouette.is-magic .spark,
+.silhouette.is-magic .spark-core { animation-duration: 1.6s; }
+.silhouette.is-magic .spark-base { stroke: rgba(255, 240, 200, .8); transition: stroke .3s; }
+
+.silhouette__hint {
+  position: absolute !important;
+  z-index: 4 !important;
+  left: 0;
+  right: 0;
+  bottom: 8%;
+  font-size: 4.2cqw;
+  color: #fbe7b0;
+  animation: hintFloat 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hintFloat {
+  0%, 100% { transform: translateY(0); opacity: .75; }
+  50%      { transform: translateY(-1.5cqw); opacity: 1; }
+}
+.mist--photo { top: 80%; opacity: .45; z-index: 2 !important; }
 
 /* Recepción */
 .scene--venue { min-height: calc(100cqw * 2045 / 1080); }

@@ -161,6 +161,25 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
   document.querySelectorAll("[data-open-event]").forEach((b) => b.addEventListener("click", openModal));
 
+  /* ---------------- Silueta mágica ---------------- */
+  const sil = document.getElementById("silhouette");
+  const silPath = sil.querySelector(".spark-base");
+  sil.addEventListener("click", (e) => {
+    sil.classList.remove("is-magic"); void sil.offsetWidth; sil.classList.add("is-magic");
+    clearTimeout(sil._t); sil._t = setTimeout(() => sil.classList.remove("is-magic"), 1700);
+    // destellos desde todo el contorno
+    const svg = sil.querySelector("svg");
+    const r = svg.getBoundingClientRect();
+    const sx = r.width / 1057, sy = r.height / 2000;
+    const len = silPath.getTotalLength();
+    for (let i = 0; i < 26; i++) {
+      const pt = silPath.getPointAtLength((len * i) / 26 + Math.random() * 20);
+      setTimeout(() => sparkleBurst(r.left + pt.x * sx, r.top + pt.y * sy, 5), i * 25);
+    }
+    const hint = document.querySelector(".silhouette__hint");
+    if (hint) hint.style.display = "none";
+  });
+
   /* ---------------- Ubicación de la recepción ---------------- */
   // Si tienes el enlace exacto de Google Maps o las coordenadas, ponlas aquí:
   const VENUE = {

@@ -9,7 +9,7 @@ Sitio estático (HTML + CSS + JS, sin dependencias). Abrir `index.html` o subir 
 | `assets/logo.webp` | Logo "Mis XI Tiffany Mariana" (transparente) |
 | `assets/marco-mensaje.webp` | Marco dorado del mensaje (transparente) |
 | `assets/marco-fecha.webp` | Marco dorado de la fecha (transparente) |
-| `assets/foto-tiffany.webp` | Foto que se funde con el fondo después de la cuenta regresiva (provisional) |
+| `assets/foto-fondo.webp` + `assets/foto-silueta.webp` | Foto con bordes desvanecidos y su recorte encima (mismo tamaño). Si cambias el recorte, hay que regenerar el contorno de la chispa en `index.html` |
 | `assets/cancion.mp3` | Canción: La Comarca (El Señor de los Anillos) |
 
 ## Datos editables
