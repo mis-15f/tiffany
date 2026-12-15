@@ -115,13 +115,12 @@
   const EVENT = {
     title: "Mis XI · Tiffany Mariana",
     details: "¡Te esperamos para celebrar a Tiffany Mariana! " + location.href.split("#")[0],
-    location: "",           // ← poner aquí la dirección del salón
+    location: "Arepas y Parrilla, La Calera, Vía Sopó Km 3,5",
     start: "20270321T170000",
-    end:   "20270322T010000",
   };
   const gcalUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE"
     + "&text=" + encodeURIComponent(EVENT.title)
-    + "&dates=" + EVENT.start + "/" + EVENT.end
+    + "&dates=" + EVENT.start + "/" + EVENT.start
     + "&details=" + encodeURIComponent(EVENT.details)
     + (EVENT.location ? "&location=" + encodeURIComponent(EVENT.location) : "");
   document.getElementById("gcalLink").href = gcalUrl;
@@ -133,7 +132,7 @@
       "BEGIN:VEVENT",
       "UID:tiffany-mariana-20270321@invitacion",
       "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
-      "DTSTART:" + EVENT.start, "DTEND:" + EVENT.end,
+      "DTSTART:" + EVENT.start,
       "SUMMARY:" + esc(EVENT.title),
       "DESCRIPTION:" + esc(EVENT.details),
       EVENT.location ? "LOCATION:" + esc(EVENT.location) : "",
@@ -183,7 +182,8 @@
   /* ---------------- Ubicación de la recepción ---------------- */
   // Si tienes el enlace exacto de Google Maps o las coordenadas, ponlas aquí:
   const VENUE = {
-    query: "Arepas y Parrilla, Vía La Calera - Sopó Km 3.5, La Calera, Cundinamarca, Colombia",
+    query: "Arepas y Parrilla, La Calera, Cundinamarca, Colombia",
+    cid: "6307297844416730443",   // lugar exacto en Google Maps (del enlace compartido)
     lat: null,   // ej. 4.7412
     lng: null,   // ej. -73.9601
   };
@@ -191,7 +191,9 @@
   const hasLL = VENUE.lat != null && VENUE.lng != null;
   const ll = hasLL ? VENUE.lat + "," + VENUE.lng : "";
   const MAPS = {
-    google: "https://www.google.com/maps/search/?api=1&query=" + (hasLL ? ll : q),
+    google: VENUE.cid
+      ? "https://www.google.com/maps?cid=" + VENUE.cid
+      : "https://www.google.com/maps/search/?api=1&query=" + (hasLL ? ll : q),
     waze:   "https://waze.com/ul?" + (hasLL ? "ll=" + ll : "q=" + q) + "&navigate=yes",
     apple:  "https://maps.apple.com/?" + (hasLL ? "daddr=" + ll : "daddr=" + q),
   };

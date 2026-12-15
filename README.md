@@ -15,6 +15,6 @@ Sitio estático (HTML + CSS + JS, sin dependencias). Abrir `index.html` o subir 
 ## Datos editables
 - Textos: `index.html`
 - Fecha/hora del evento y calendario: `EVENT_DATE` en `js/main.js`
-- Datos para Google Calendar / .ics (título, dirección, horario): objeto `EVENT` en `js/main.js`
+- Datos para Google Calendar / .ics (título, dirección, hora de inicio): objeto `EVENT` en `js/main.js`
 - Posición vertical de cada bloque: atributo `style="--top:…%"` en `index.html`
 - Ubicación de la recepción (texto o coordenadas exactas para el mapa, Google Maps, Waze y Apple Maps): objeto `VENUE` en `js/main.js`
