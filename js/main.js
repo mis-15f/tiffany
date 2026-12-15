@@ -110,6 +110,57 @@
     else if (wasPlaying) audio.play().catch(() => {});
   });
 
+  /* ---------------- Agendar (Google Calendar / .ics) ---------------- */
+  let sparkleBurst = () => {};
+  const EVENT = {
+    title: "Mis XI · Tiffany Mariana",
+    details: "¡Te esperamos para celebrar a Tiffany Mariana! " + location.href.split("#")[0],
+    location: "",           // ← poner aquí la dirección del salón
+    start: "20270321T170000",
+    end:   "20270322T010000",
+  };
+  const gcalUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+    + "&text=" + encodeURIComponent(EVENT.title)
+    + "&dates=" + EVENT.start + "/" + EVENT.end
+    + "&details=" + encodeURIComponent(EVENT.details)
+    + (EVENT.location ? "&location=" + encodeURIComponent(EVENT.location) : "");
+  document.getElementById("gcalLink").href = gcalUrl;
+
+  document.getElementById("icsBtn").addEventListener("click", () => {
+    const esc = (t) => t.replace(/([,;\\])/g, "\\$1");
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Invitacion//Tiffany Mariana//ES",
+      "BEGIN:VEVENT",
+      "UID:tiffany-mariana-20270321@invitacion",
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
+      "DTSTART:" + EVENT.start, "DTEND:" + EVENT.end,
+      "SUMMARY:" + esc(EVENT.title),
+      "DESCRIPTION:" + esc(EVENT.details),
+      EVENT.location ? "LOCATION:" + esc(EVENT.location) : "",
+      "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Mañana es la fiesta de Tiffany", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR",
+    ].filter(Boolean).join("\r\n");
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "Tiffany-Mariana-XI.ics" });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+
+  const modal = document.getElementById("eventModal");
+  let lastFocus = null;
+  function openModal() {
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    modal.querySelector(".modal__close").focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    if (lastFocus) lastFocus.focus();
+  }
+  modal.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeModal));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+  document.querySelectorAll("[data-open-event]").forEach((b) => b.addEventListener("click", openModal));
+
   /* ---------------- Calendario ---------------- */
   const grid = document.getElementById("calGrid");
   ["L", "M", "M", "J", "V", "S", "D"].forEach((d) => {
@@ -124,8 +175,19 @@
   for (let i = 0; i < offset; i++) grid.appendChild(document.createElement("span"));
   for (let d = 1; d <= days; d++) {
     const el = document.createElement("span");
-    el.className = "day" + (d === EVENT_DATE.getDate() ? " is-event" : "");
+    const isEvent = d === EVENT_DATE.getDate();
+    el.className = "day" + (isEvent ? " is-event" : "");
     el.textContent = d;
+    el.setAttribute("role", "button");
+    el.tabIndex = isEvent ? 0 : -1;
+    if (isEvent) el.setAttribute("aria-label", "21 de marzo: ver evento y agendar");
+    el.addEventListener("click", (ev) => {
+      el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+      const r = el.getBoundingClientRect();
+      sparkleBurst(r.left + r.width / 2, r.top + r.height / 2, isEvent ? 40 : 10);
+      if (isEvent) setTimeout(openModal, 350);
+    });
+    if (isEvent) el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(); } });
     grid.appendChild(el);
   }
 
@@ -134,6 +196,7 @@
     d: document.getElementById("cdD"),
     h: document.getElementById("cdH"),
     m: document.getElementById("cdM"),
+    s: document.getElementById("cdS"),
   };
   function setNum(el, v) {
     const s = String(v).padStart(2, "0");
@@ -148,8 +211,13 @@
     let diff = Math.max(0, EVENT_DATE - new Date());
     const D = Math.floor(diff / 86400000); diff -= D * 86400000;
     const H = Math.floor(diff / 3600000);  diff -= H * 3600000;
-    const M = Math.floor(diff / 60000);
-    setNum(cd.d, D); setNum(cd.h, H); setNum(cd.m, M);
+    const M = Math.floor(diff / 60000);    diff -= M * 60000;
+    const S = Math.floor(diff / 1000);
+    setNum(cd.d, D); setNum(cd.h, H); setNum(cd.m, M); setNum(cd.s, S);
+    const mc = document.getElementById("modalCount");
+    if (mc) mc.textContent = (D + H + M + S) > 0
+      ? `Faltan ${D} días, ${H} h, ${M} min y ${S} s`
+      : "¡Hoy es el gran día!";
   }
   updateCountdown();
   setInterval(updateCountdown, 1000);
@@ -232,15 +300,16 @@
   }
 
   // Ráfaga de destellos al tocar la pantalla
-  window.addEventListener("pointerdown", (e) => {
-    for (let i = 0; i < 16; i++) {
-      const ang = rand(0, Math.PI * 2), sp = rand(.6, 3);
+  sparkleBurst = (x, y, n = 16) => {
+    for (let i = 0; i < n; i++) {
+      const ang = rand(0, Math.PI * 2), sp = rand(.6, n > 20 ? 4.5 : 3);
       bursts.push({
-        x: e.clientX, y: e.clientY, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - .6,
-        life: 1, size: rand(6, 14), sprite: Math.random() < .5 ? spriteGold : spriteBlue,
+        x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - .6,
+        life: 1, size: rand(6, 16), sprite: Math.random() < .5 ? spriteGold : spriteBlue,
       });
     }
-  }, { passive: true });
+  };
+  window.addEventListener("pointerdown", (e) => sparkleBurst(e.clientX, e.clientY), { passive: true });
 
   function drawStar(x, y, r, alpha) {
     ctx.globalAlpha = alpha;

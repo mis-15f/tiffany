@@ -16,7 +16,7 @@
       transparent 0%, transparent 42%,
       rgba(255, 255, 255, .95) 50%,
       transparent 58%, transparent 100%);
-  --stage-w: min(100vw, 500px);
+  --stage-w: 100%;
   --ease-out: cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -37,7 +37,7 @@ body::before {
   content: "";
   position: fixed;
   inset: -40px;
-  background: url("../assets/fondo.webp") center top / cover no-repeat;
+  background: url("../assets/fondo-1.webp") center top / cover no-repeat;
   filter: blur(28px) brightness(.45) saturate(1.2);
   z-index: -1;
 }
@@ -47,7 +47,7 @@ body::before {
   position: relative;
   width: var(--stage-w);
   margin: 0 auto;
-  aspect-ratio: 249 / 2000;
+  aspect-ratio: 1080 / 8685;
   container-type: inline-size;
   overflow: hidden;
   box-shadow: 0 0 80px rgba(0, 0, 0, .8);
@@ -56,11 +56,17 @@ body::before {
 .stage__bg {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  display: flex;
+  flex-direction: column;
   user-select: none;
   pointer-events: none;
+}
+.stage__bg img { display: block; width: 100%; height: auto; }
+.stage__bg img + img { margin-top: -1px; }
+
+/* En computadora se muestra como un celular centrado; en el celular ocupa todo el ancho */
+@media (min-width: 700px) {
+  .stage { width: 480px; }
 }
 
 .stage > section,
@@ -127,8 +133,9 @@ body::before {
   mix-blend-mode: screen;
   animation: shinePng 4.5s ease-in-out infinite;
 }
-.frame--msg .gold-png { --mask: url("../assets/marco-mensaje.png"); }
-.frame--date .gold-png { --mask: url("../assets/marco-fecha.png"); }
+.frame--msg .gold-png { --mask: url("../assets/marco-mensaje.webp"); }
+.frame--date .gold-png { --mask: url("../assets/marco-fecha.webp"); }
+.gold-png--logo { --mask: url("../assets/logo.webp"); }
 
 @keyframes shinePng {
   0%   { background-position: 130% 0; }
@@ -141,40 +148,20 @@ body::before {
 }
 
 /* ---------------- Título ---------------- */
-.title h1 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-weight: normal;
-  line-height: 1;
-}
-.title__xv {
-  font-family: "Cinzel", serif;
-  font-weight: 900;
-  font-size: 15.5cqw;
-  letter-spacing: .02em;
-  text-transform: uppercase;
-  padding: 0 2cqw;
-}
-.title__name {
-  font-family: "Pinyon Script", cursive;
-  font-size: 25cqw;
-  line-height: .95;
-  margin-top: -1.5cqw;
-  padding: 0 4cqw 2cqw;
-  --shine-delay: .25s;
-}
-.title__name--2 { margin-top: -6cqw; --shine-delay: .5s; }
+.stage > .title { left: 8.4%; right: auto; width: 78%; }
+.title h1 { margin: 0; }
+.gold-png--logo img { animation-duration: 5s; }
+.gold-png--logo::after { animation-duration: 5s; }
 
 /* ---------------- Marcos ---------------- */
-.frame--msg { left: 4%; right: 4%; }
+.stage > .frame--msg { left: 4%; right: auto; width: 91.6%; }
 .frame__img { width: 100%; }
 .frame__msg {
   position: absolute;
-  top: 25%;
-  bottom: 9%;
-  left: 9%;
-  right: 9%;
+  top: 21%;
+  bottom: 8%;
+  left: 11%;
+  right: 11%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -188,9 +175,11 @@ body::before {
 
 .date {
   position: absolute;
-  top: 35%;
+  top: 31%;
+  bottom: 12%;
   left: 0;
   right: 0;
+  align-content: center;
   display: grid;
   grid-template-columns: auto auto;
   grid-template-rows: auto auto;
@@ -257,7 +246,23 @@ body::before {
   font-size: 2.45cqw;
 }
 .calendar__grid .dow { font-weight: 600; margin-bottom: 2.6cqw; }
-.calendar__grid .day { position: relative; line-height: 4.2cqw; }
+.calendar__grid .day {
+  position: relative;
+  line-height: 4.2cqw;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .25s var(--ease-out), color .25s;
+}
+.calendar__grid .day:hover { color: #a8741f; transform: scale(1.25); }
+.calendar__grid .day.pop { animation: dayPop .5s var(--ease-out); }
+@keyframes dayPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.6) rotate(-8deg); color: #c9a04f; }
+  100% { transform: scale(1); }
+}
+.calendar__grid .day.is-event { z-index: 1; }
+.calendar__grid .day.is-event:hover { transform: scale(1.3); }
 .calendar__grid .day.is-event { font-weight: 600; color: #8a5a14; }
 .calendar__grid .day.is-event::before,
 .calendar__grid .day.is-event::after {
@@ -295,13 +300,13 @@ body::before {
 .countdown__nums {
   font-family: "Cinzel", serif;
   font-weight: 700;
-  font-size: 14.5cqw;
+  font-size: 12cqw;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   padding: 0 1cqw;
   --shine-delay: .4s;
 }
-.countdown__nums i { font-style: normal; margin: 0 .3cqw; }
+.countdown__nums i { font-style: normal; margin: 0 .1cqw; }
 .countdown__nums span { display: inline-block; min-width: 1.35em; }
 .countdown__nums span.tick { animation: tick .5s var(--ease-out); }
 @keyframes tick {
@@ -310,8 +315,9 @@ body::before {
 }
 .countdown__labels {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   width: 100%;
+  font-size: 4.2cqw;
   margin-top: .6cqw;
 }
 
@@ -525,7 +531,7 @@ body::before {
   place-items: center;
   background:
     radial-gradient(80% 60% at 50% 40%, rgba(20, 60, 75, .75), rgba(2, 8, 12, .96)),
-    url("../assets/fondo.webp") center top / cover;
+    url("../assets/fondo-1.webp") center top / cover;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   transition: opacity 1.1s ease, visibility 1.1s;
@@ -540,17 +546,10 @@ body::before {
   align-items: center;
   animation: floatIn 1.6s var(--ease-out) both;
 }
-.intro__xv {
-  font-family: "Cinzel", serif;
-  font-weight: 900;
-  font-size: min(14cqw, 64px);
-  line-height: 1;
-}
-.intro__name {
-  font-family: "Pinyon Script", cursive;
-  font-size: min(17cqw, 84px);
-  line-height: 1.2;
-  padding: 0 4cqw;
+.intro__logo {
+  width: min(78cqw, 380px);
+  height: auto;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .7));
 }
 .intro__btn {
   margin-top: 28px;
@@ -584,4 +583,120 @@ body::before {
   .shine, .gold-png img, .gold-png::after, .mist, .rays,
   .calendar__grid .day.is-event::after { animation: none !important; }
   .reveal { transition-duration: .01s; }
+}
+
+/* ---------------- Calendario interactivo / Agendar ---------------- */
+.calendar__hint {
+  text-align: center;
+  font-size: 2.6cqw;
+  margin-top: 3cqw;
+  color: #8a7a62;
+  letter-spacing: .02em;
+}
+.calendar__hint b { color: #a8741f; }
+
+.gcal-btn {
+  margin: 5cqw auto 0;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 2cqw;
+  padding: 2.6cqw 5cqw;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 212, 124, .8);
+  background: linear-gradient(180deg, rgba(40, 30, 10, .55), rgba(10, 20, 26, .7));
+  color: #fbe7b0;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 600;
+  font-size: 3.8cqw;
+  letter-spacing: .02em;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: btnGlow 2.4s ease-in-out infinite;
+}
+.gcal-btn svg { width: 4.8cqw; height: 4.8cqw; fill: currentColor; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.modal[hidden] { display: none; }
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 8, 12, .7);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fadeIn .4s ease both;
+}
+.modal__card {
+  position: relative;
+  width: min(100%, 360px);
+  padding: 30px 24px 24px;
+  border-radius: 22px;
+  text-align: center;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(40, 90, 105, .95), rgba(6, 20, 28, .97));
+  border: 1px solid rgba(243, 212, 124, .55);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6), inset 0 0 30px rgba(243, 212, 124, .08);
+  font-family: "Montserrat", sans-serif;
+  animation: cardIn .6s var(--ease-out) both;
+}
+.modal__close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  border: 0;
+  background: none;
+  color: #fbe7b0;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal__kicker { color: #cfe6ee; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.modal__title {
+  font-family: "Pinyon Script", cursive;
+  font-weight: normal;
+  font-size: 38px;
+  line-height: 1.3;
+  margin: 4px 0 10px;
+}
+.modal__date { display: flex; flex-direction: column; align-items: center; }
+.modal__dow { color: #fff; font-size: 14px; letter-spacing: .2em; text-transform: uppercase; }
+.modal__day { font-family: "Cinzel", serif; font-weight: 700; font-size: 84px; line-height: 1; }
+.modal__month { color: #fff; font-size: 15px; letter-spacing: .05em; }
+.modal__count { color: #fbe7b0; font-size: 13px; margin: 12px 0 18px; min-height: 1em; }
+.modal__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-family: "Montserrat", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.modal__btn:active { transform: scale(.97); }
+.modal__btn svg { width: 22px; height: 22px; flex: none; }
+.modal__btn--google { background: #fff; color: #1f1f1f; border: 0; }
+.modal__btn--ics {
+  margin-top: 10px;
+  background: transparent;
+  color: #fbe7b0;
+  border: 1px solid rgba(243, 212, 124, .6);
+}
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(30px) scale(.9); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
 }

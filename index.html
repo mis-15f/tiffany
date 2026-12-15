@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=Pinyon+Script&family=Montserrat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="assets/fondo.webp" />
+  <link rel="preload" as="image" href="assets/fondo-1.webp" />
+  <link rel="preload" as="image" href="assets/logo.webp" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -17,8 +18,7 @@
   <!-- ===== Pantalla de entrada (solo aparece si el navegador bloquea el autoplay) ===== -->
   <div id="intro" class="intro" hidden>
     <div class="intro__inner">
-      <p class="intro__xv gold-silver">Mis XI</p>
-      <p class="intro__name gold-text">Tiffany Mariana</p>
+      <img class="intro__logo" src="assets/logo.webp" alt="Mis XI · Tiffany Mariana" />
       <button class="intro__btn" type="button" id="introBtn">
         <span class="intro__seal">✦</span>
         Toca para abrir tu invitación
@@ -50,24 +50,27 @@
 
   <!-- ===== Invitación ===== -->
   <main class="stage" id="stage">
-    <img class="stage__bg" src="assets/fondo.webp" alt="" />
+    <div class="stage__bg" aria-hidden="true">
+      <img src="assets/fondo-1.webp" alt="" />
+      <img src="assets/fondo-2.webp" alt="" />
+      <img src="assets/fondo-3.webp" alt="" loading="lazy" />
+      <img src="assets/fondo-4.webp" alt="" loading="lazy" />
+    </div>
     <div class="mist mist--1" aria-hidden="true"></div>
     <div class="mist mist--2" aria-hidden="true"></div>
     <div class="rays" aria-hidden="true"></div>
 
     <!-- Título -->
-    <header class="title reveal" style="--top:6.3%">
-      <h1>
-        <span class="title__xv gold-silver shine">Mis XI</span>
-        <span class="title__name gold-text shine">Tiffany</span>
-        <span class="title__name title__name--2 gold-text shine">Mariana</span>
+    <header class="title reveal" style="--top:6.55%">
+      <h1 class="gold-png gold-png--logo">
+        <img src="assets/logo.webp" alt="Mis XI · Tiffany Mariana" />
       </h1>
     </header>
 
     <!-- Marco con mensaje -->
-    <section class="frame frame--msg reveal" style="--top:28.9%">
+    <section class="frame frame--msg reveal" style="--top:29%">
       <div class="frame__img gold-png">
-        <img src="assets/marco-mensaje.png" alt="" />
+        <img src="assets/marco-mensaje.webp" alt="" />
       </div>
       <p class="frame__msg">
         Porque esta noche es muy especial para mí, quiero compartirla con las
@@ -91,9 +94,9 @@
     </section>
 
     <!-- Marco con fecha -->
-    <section class="frame frame--date reveal" style="--top:66.15%">
+    <section class="frame frame--date reveal" style="--top:66.2%">
       <div class="frame__img gold-png">
-        <img src="assets/marco-fecha.png" alt="" />
+        <img src="assets/marco-fecha.webp" alt="" />
       </div>
       <div class="date">
         <span class="date__month gold-text shine">Marzo</span>
@@ -106,6 +109,7 @@
     <section class="calendar reveal" style="--top:74.2%" aria-label="Calendario marzo 2027">
       <h3 class="calendar__title">MARZO 2027</h3>
       <div class="calendar__grid" id="calGrid"></div>
+      <p class="calendar__hint">Toca el <b>21</b> ✨</p>
     </section>
 
     <!-- Hora y cuenta regresiva -->
@@ -114,14 +118,42 @@
       <p class="small-text time__label reveal">FALTAN:</p>
       <div class="countdown reveal" id="countdown">
         <div class="countdown__nums gold-text shine">
-          <span id="cdD">00</span><i>:</i><span id="cdH">00</span><i>:</i><span id="cdM">00</span>
+          <span id="cdD">00</span><i>:</i><span id="cdH">00</span><i>:</i><span id="cdM">00</span><i>:</i><span id="cdS">00</span>
         </div>
         <div class="countdown__labels small-text">
-          <span>DÍAS</span><span>HORAS</span><span>MIN</span>
+          <span>DÍAS</span><span>HORAS</span><span>MIN</span><span>SEG</span>
         </div>
       </div>
+      <button class="gcal-btn reveal" type="button" data-open-event>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zm-2 7h14v11H5zm6 2v3H8v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+        Agendar en mi calendario
+      </button>
     </section>
   </main>
+
+  <!-- ===== Ventana del evento (se abre desde el calendario) ===== -->
+  <div class="modal" id="eventModal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal__close" type="button" data-close aria-label="Cerrar">×</button>
+      <p class="modal__kicker">¡Guarda la fecha!</p>
+      <h3 class="modal__title gold-text" id="modalTitle">Tiffany Mariana</h3>
+      <div class="modal__date">
+        <span class="modal__dow">Domingo</span>
+        <span class="modal__day gold-text">21</span>
+        <span class="modal__month">Marzo 2027 · 5:00 PM</span>
+      </div>
+      <p class="modal__count" id="modalCount"></p>
+      <a class="modal__btn modal__btn--google" id="gcalLink" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M3 5h18v4H3z"/><path fill="#fff" d="M3 9h18v11H3z"/><path fill="#EA4335" d="M3 5h4v4H3z"/><text x="12" y="18.5" font-size="8" font-family="Arial" font-weight="700" text-anchor="middle" fill="#1a73e8">21</text></svg>
+        Agregar a Google Calendar
+      </a>
+      <button class="modal__btn modal__btn--ics" id="icsBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8A4.5 4.5 0 0 0 4.7 9.6c-1.6 2.8-.4 6.9 1.1 9.1.8 1.1 1.7 2.3 2.9 2.3s1.6-.7 3-.7 1.8.7 3 .7 2-1.1 2.8-2.2a9.4 9.4 0 0 0 1.2-2.6 4 4 0 0 1-2.3-3.6M14.1 5.6A4 4 0 0 0 15 2.7a4.1 4.1 0 0 0-2.7 1.4 3.8 3.8 0 0 0-1 2.8 3.4 3.4 0 0 0 2.8-1.3"/></svg>
+        iPhone / Outlook (.ics)
+      </button>
+    </div>
+  </div>
 
   <script src="js/main.js"></script>
 </body>
