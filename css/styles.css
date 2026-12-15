@@ -25,7 +25,12 @@
 html { -webkit-text-size-adjust: 100%; }
 
 body {
-  background: #040d13;
+  background:
+    radial-gradient(1200px 900px at 50% 20%, rgba(28, 82, 96, .55), transparent 70%),
+    radial-gradient(900px 700px at 15% 90%, rgba(20, 60, 50, .45), transparent 70%),
+    radial-gradient(900px 700px at 85% 80%, rgba(16, 50, 70, .45), transparent 70%),
+    #030b10;
+  background-attachment: fixed;
   color: #fff;
   font-family: "Cormorant Garamond", Georgia, serif;
   overflow-x: hidden;
@@ -33,13 +38,21 @@ body {
 }
 
 /* Fondo de escritorio: versión difuminada detrás del escenario */
+/* Cielo de estrellas suave detrás de la invitación (solo se ve en pantallas anchas) */
 body::before {
   content: "";
   position: fixed;
-  inset: -40px;
-  background: url("../assets/fondo-1.webp") center top / cover no-repeat;
-  filter: blur(28px) brightness(.45) saturate(1.2);
+  inset: 0;
   z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1px 1px at 120px 80px, rgba(255, 240, 200, .45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 200px 160px, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(1px 1px at 60px 190px, rgba(200, 240, 255, .4), transparent 60%),
+    radial-gradient(1px 1px at 170px 230px, rgba(255, 255, 255, .35), transparent 60%);
+  background-size: 240px 260px;
+  opacity: .7;
 }
 
 /* ---------------- Escenario ---------------- */
@@ -47,26 +60,44 @@ body::before {
   position: relative;
   width: var(--stage-w);
   margin: 0 auto;
-  aspect-ratio: 1080 / 8685;
+  aspect-ratio: 1080 / 8678;
   container-type: inline-size;
   overflow: hidden;
-  box-shadow: 0 0 80px rgba(0, 0, 0, .8);
 }
 
 .stage__bg {
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
+  top: 0;
+  left: 0;
+  width: 100%;
   user-select: none;
   pointer-events: none;
 }
-.stage__bg img { display: block; width: 100%; height: auto; }
+.stage__bg img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
 .stage__bg img + img { margin-top: -1px; }
 
 /* En computadora se muestra como un celular centrado; en el celular ocupa todo el ancho */
+/* Computadora / tablet: la invitación se muestra como una columna centrada
+   con marco dorado y luz suave; el fondo es un cielo nocturno con luciérnagas. */
 @media (min-width: 700px) {
-  .stage { width: 480px; }
+  :root { --col: clamp(420px, 34vw, 540px); }
+  .stage {
+    width: var(--col);
+    margin: 0 auto;
+    box-shadow:
+      -1px 0 0 rgba(243, 212, 124, .5),
+      1px 0 0 rgba(243, 212, 124, .5),
+      -8px 0 0 -1px rgba(0, 0, 0, .35),
+      8px 0 0 -1px rgba(0, 0, 0, .35),
+      0 0 90px rgba(120, 200, 220, .18),
+      0 0 160px rgba(0, 0, 0, .9);
+  }
+  .player { width: calc(var(--col) - 24px); }
 }
 
 .stage > section,

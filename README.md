@@ -9,7 +9,7 @@ Sitio estático (HTML + CSS + JS, sin dependencias). Abrir `index.html` o subir 
 | `assets/logo.webp` | Logo "Mis XI Tiffany Mariana" (transparente) |
 | `assets/marco-mensaje.webp` | Marco dorado del mensaje (transparente) |
 | `assets/marco-fecha.webp` | Marco dorado de la fecha (transparente) |
-| `assets/cancion.mp3` | Canción (la actual es una melodía provisional) |
+| `assets/cancion.mp3` | Canción: La Comarca (El Señor de los Anillos) |
 
 ## Datos editables
 - Textos: `index.html`
