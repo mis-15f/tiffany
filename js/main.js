@@ -186,6 +186,71 @@
     tip.textContent = sw.dataset.name + ": color reservado para la quinceañera 💖";
   }));
 
+  /* ---------------- Galería giratoria ---------------- */
+  (() => {
+    const gal = document.getElementById("gallery");
+    const slides = [...gal.querySelectorAll(".gallery__slide")];
+    const dotsBox = document.getElementById("galleryDots");
+    const n = slides.length;
+    let cur = 0, timer = null;
+    const dots = slides.map((_, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-label", "Foto " + (i + 1));
+      b.addEventListener("click", () => { go(i); restart(); });
+      dotsBox.appendChild(b);
+      return b;
+    });
+    function render() {
+      slides.forEach((sl, i) => {
+        let d = (i - cur + n) % n;
+        if (d > n / 2) d -= n;               // -1, 0, 1, 2
+        sl.dataset.pos = String(d);
+        sl.classList.toggle("is-active", d === 0);
+        sl.setAttribute("aria-hidden", d === 0 ? "false" : "true");
+      });
+      dots.forEach((b, i) => b.setAttribute("aria-selected", i === cur ? "true" : "false"));
+    }
+    function go(i) { cur = (i + n) % n; render(); }
+    function restart() { clearInterval(timer); timer = setInterval(() => go(cur + 1), 3800); }
+    gal.querySelector(".gallery__nav--prev").addEventListener("click", () => { go(cur - 1); restart(); });
+    gal.querySelector(".gallery__nav--next").addEventListener("click", () => { go(cur + 1); restart(); });
+
+    // deslizar con el dedo
+    let x0 = null, moved = false;
+    gal.addEventListener("pointerdown", (e) => { x0 = e.clientX; moved = false; });
+    gal.addEventListener("pointermove", (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 10) moved = true; });
+    gal.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); restart(); }
+    });
+
+    // tocar una foto: si es la del centro se amplía, si es lateral gira hacia ella
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    slides.forEach((sl, i) => sl.addEventListener("click", () => {
+      if (moved) return;
+      if (sl.dataset.pos === "0") {
+        lbImg.src = sl.querySelector("img").src;
+        lbImg.alt = sl.querySelector("img").alt;
+        lb.hidden = false;
+        clearInterval(timer);
+      } else { go(i); restart(); }
+    }));
+    const closeLb = () => { lb.hidden = true; restart(); };
+    lb.addEventListener("click", closeLb);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !lb.hidden) closeLb(); });
+
+    // solo gira cuando está en pantalla
+    render();
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) restart(); else clearInterval(timer); })
+        .observe(gal);
+    } else restart();
+  })();
+
   /* ---------------- Ubicación de la recepción ---------------- */
   // Si tienes el enlace exacto de Google Maps o las coordenadas, ponlas aquí:
   const VENUE = {
@@ -302,7 +367,7 @@
       entries.forEach((e) => e.target.classList.toggle("anim-paused", !e.isIntersecting));
     }, { rootMargin: "150px 0px" });
     document.querySelectorAll(
-      ".shine, .gold-png, .mist, .rays, .calendar, .gcal-btn, .silhouette, .silhouette-halo, .tap-hint, .map, .divider, .envelopes"
+      ".shine, .gold-png, .mist, .rays, .calendar, .gcal-btn, .silhouette, .silhouette-halo, .tap-hint, .map, .divider, .envelopes, .gallery__slide"
     ).forEach((el) => pauseIO.observe(el));
   }
 

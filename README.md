@@ -10,6 +10,7 @@ Sitio estático (HTML + CSS + JS, sin dependencias). Abrir `index.html` o subir 
 | `assets/marco-mensaje.webp` | Marco dorado del mensaje (transparente) |
 | `assets/marco-fecha.webp` | Marco dorado de la fecha (transparente) |
 | `assets/foto-fondo.webp` + `assets/foto-silueta.webp` | Foto con bordes desvanecidos y su recorte encima (mismo tamaño). Si cambias el recorte, hay que regenerar el contorno de la chispa en `index.html` |
+| `assets/galeria-1.webp` … `galeria-4.webp` | Fotos de la galería giratoria (900 × 1200) |
 | `assets/cancion.mp3` | Canción: La Comarca (El Señor de los Anillos) |
 
 ## Datos editables

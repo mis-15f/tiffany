@@ -281,6 +281,39 @@
 
       </div>
     </section>
+
+    <!-- Galería + Gracias -->
+    <section class="scene scene--gallery" aria-label="Galería y agradecimiento">
+      <img class="scene__bg scene__bg--mirror" src="assets/fondo-2.webp" width="1080" height="2045" alt="" loading="lazy" />
+      <div class="gallery-wrap">
+        <div class="divider reveal" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+        <div class="gallery reveal" id="gallery" aria-roledescription="carrusel" aria-label="Galería de fotos">
+          <div class="gallery__track">
+          <figure class="gallery__slide" data-i="0"><img src="assets/galeria-1.webp" width="900" height="1200" alt="Tiffany Mariana, foto 1" loading="lazy" draggable="false" /></figure>
+          <figure class="gallery__slide" data-i="1"><img src="assets/galeria-2.webp" width="900" height="1200" alt="Tiffany Mariana, foto 2" loading="lazy" draggable="false" /></figure>
+          <figure class="gallery__slide" data-i="2"><img src="assets/galeria-3.webp" width="900" height="1200" alt="Tiffany Mariana, foto 3" loading="lazy" draggable="false" /></figure>
+          <figure class="gallery__slide" data-i="3"><img src="assets/galeria-4.webp" width="900" height="1200" alt="Tiffany Mariana, foto 4" loading="lazy" draggable="false" /></figure>
+          </div>
+          <button class="gallery__nav gallery__nav--prev" type="button" aria-label="Foto anterior">‹</button>
+          <button class="gallery__nav gallery__nav--next" type="button" aria-label="Foto siguiente">›</button>
+        </div>
+        <div class="gallery__dots" id="galleryDots" role="tablist" aria-label="Elegir foto"></div>
+
+        <div class="thanks">
+          <h2 class="thanks__title gold-text shine reveal">¡Gracias!</h2>
+          <div class="divider reveal" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+          <div class="thanks__logo gold-png gold-png--logo reveal">
+            <img src="assets/logo.webp" alt="Mis XI · Tiffany Mariana" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== Foto ampliada ===== -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox__close" type="button" aria-label="Cerrar">×</button>
+    <img id="lightboxImg" alt="" />
   </div>
 
   <!-- ===== Ventana para elegir app de mapas ===== -->
