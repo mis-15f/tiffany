@@ -1,5 +1,5 @@
 /* =========================================================
-   Invitación Mis XI · Tiffany Mariana
+   Invitación Mis XV · Tiffany Mariana
    Todo el diseño se posiciona en % sobre el fondo (249 x 2000)
    y las fuentes usan "cqw" para escalar igual que la imagen.
    1px del diseño original ≈ 0.4016cqw
@@ -1454,4 +1454,11 @@ body::before {
   font-size: 40px;
   line-height: 1;
   cursor: pointer;
+}
+
+/* Por si algún navegador convierte números en enlaces (iOS): mismo estilo, nunca azul */
+a[x-apple-data-detectors], a[href^="tel"]:not(.rsvp__btn) {
+  color: inherit !important;
+  text-decoration: none !important;
+  font: inherit !important;
 }

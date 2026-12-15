@@ -1,5 +1,5 @@
 /* =========================================================
-   Invitación Mis XI · Tiffany Mariana
+   Invitación Mis XV · Tiffany Mariana
    ========================================================= */
 (() => {
   "use strict";
@@ -113,7 +113,7 @@
   /* ---------------- Agendar (Google Calendar / .ics) ---------------- */
   let sparkleBurst = () => {};
   const EVENT = {
-    title: "Mis XI · Tiffany Mariana",
+    title: "Mis XV · Tiffany Mariana",
     details: "¡Te esperamos para celebrar a Tiffany Mariana! " + location.href.split("#")[0],
     location: "Arepas y Parrilla, La Calera, Vía Sopó Km 3,5",
     start: "20270321T170000",
@@ -140,7 +140,7 @@
       "END:VEVENT", "END:VCALENDAR",
     ].filter(Boolean).join("\r\n");
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: "Tiffany-Mariana-XI.ics" });
+    const a = Object.assign(document.createElement("a"), { href: url, download: "Tiffany-Mariana-XV.ics" });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   });
