@@ -582,7 +582,17 @@ body::before {
   container-type: inline-size;
 }
 .intro[hidden] { display: none; }
-.intro.is-leaving { opacity: 0; visibility: hidden; }
+.intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s ease .3s, visibility 0s linear .9s;
+}
+.intro.is-leaving .intro__inner {
+  opacity: 0;
+  transform: scale(.94);
+  transition: opacity .3s ease, transform .3s ease;
+  animation: none;
+}
 .intro__inner {
   text-align: center;
   display: flex;
@@ -1483,3 +1493,46 @@ a[x-apple-data-detectors], a[href^="tel"]:not(.rsvp__btn) {
   transition: opacity .4s, visibility .4s;
 }
 .sound-hint.is-hidden { opacity: 0; visibility: hidden; }
+
+/* =========================================================
+   Entrada del logo: se abre en un círculo de luz dorada
+   desde el centro, con un destello, en vez de deslizarse
+   ========================================================= */
+.title.reveal {
+  opacity: 0;
+  transform: none;
+  transition: none;
+}
+.title.reveal.is-visible {
+  opacity: 1;
+  animation: logoReveal 1.6s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes logoReveal {
+  0%   { clip-path: circle(0% at 50% 50%); transform: scale(1.12); }
+  60%  { clip-path: circle(60% at 50% 50%); }
+  100% { clip-path: circle(80% at 50% 50%); transform: scale(1); }
+}
+/* halo dorado que se expande detrás del logo al aparecer */
+.title::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, .75), rgba(255, 214, 120, .25) 40%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.title.reveal.is-visible::before { animation: logoGlow 1.8s ease-out both; }
+@keyframes logoGlow {
+  0%   { opacity: 0;  transform: scale(.2); }
+  30%  { opacity: 1; }
+  100% { opacity: 0;  transform: scale(1.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title.reveal.is-visible, .title.reveal.is-visible::before { animation: none; }
+}

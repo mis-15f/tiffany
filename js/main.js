@@ -78,10 +78,14 @@
 
   function openInvitation() {
     if (!intro.hidden) {
+      // 1) el logo de la portada se desvanece rápido, 2) se va la portada,
+      // 3) recién entonces aparece el logo de la invitación (sin superponerse)
       intro.classList.add("is-leaving");
-      setTimeout(() => { intro.hidden = true; }, 1100);
+      setTimeout(() => { intro.hidden = true; }, 1000);
+      setTimeout(startReveals, 750);
+    } else {
+      startReveals();
     }
-    startReveals();
   }
 
   function tryPlay() {
@@ -360,6 +364,11 @@
       entries.forEach((e) => {
         if (e.isIntersecting) {
           e.target.classList.add("is-visible");
+          if (e.target.classList.contains("title")) {
+            // lluvia de destellos alrededor del logo al aparecer
+            const r = e.target.getBoundingClientRect();
+            setTimeout(() => sparkleBurst(r.left + r.width / 2, r.top + r.height * .45, 36), 250);
+          }
           io.unobserve(e.target);
         }
       });
