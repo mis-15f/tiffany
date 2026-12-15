@@ -179,6 +179,13 @@
     document.getElementById("tapHint").classList.add("is-hidden");
   });
 
+  /* ---------------- Colores reservados ---------------- */
+  const tip = document.getElementById("swatchTip");
+  document.querySelectorAll(".swatch").forEach((sw) => sw.addEventListener("click", () => {
+    document.querySelectorAll(".swatch").forEach((o) => o.classList.toggle("is-active", o === sw));
+    tip.textContent = sw.dataset.name + ": color reservado para la quinceañera 💖";
+  }));
+
   /* ---------------- Ubicación de la recepción ---------------- */
   // Si tienes el enlace exacto de Google Maps o las coordenadas, ponlas aquí:
   const VENUE = {
@@ -295,7 +302,7 @@
       entries.forEach((e) => e.target.classList.toggle("anim-paused", !e.isIntersecting));
     }, { rootMargin: "150px 0px" });
     document.querySelectorAll(
-      ".shine, .gold-png, .mist, .rays, .calendar, .countdown, .gcal-btn, .silhouette, .silhouette-halo, .tap-hint, .map, .divider"
+      ".shine, .gold-png, .mist, .rays, .calendar, .countdown, .gcal-btn, .silhouette, .silhouette-halo, .tap-hint, .map, .divider, .envelopes"
     ).forEach((el) => pauseIO.observe(el));
   }
 
