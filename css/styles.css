@@ -22,7 +22,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 
 body {
   background:
@@ -188,6 +188,7 @@ body::before {
 .frame--msg .gold-png { --mask: url("../assets/marco-mensaje.webp"); }
 .frame--date .gold-png { --mask: url("../assets/marco-fecha.webp"); }
 .gold-png--logo { --mask: url("../assets/logo.webp"); }
+.map__frame.gold-png { --mask: url("../assets/marco-mapa.webp"); }
 
 @keyframes shinePng {
   0%   { background-position: 130% 0; }
@@ -348,25 +349,24 @@ body::before {
   padding: 0 2cqw;
 }
 .time__label { margin: 1.2cqw 0 .6cqw; letter-spacing: .02em; }
-.countdown { display: inline-flex; flex-direction: column; align-items: center; }
-.countdown__nums {
+.countdown {
+  display: inline-grid;
+  grid-template-columns: auto auto auto auto auto auto auto;
+  align-items: start;
+  justify-content: center;
+}
+.cd-unit { display: flex; flex-direction: column; align-items: center; width: 18.5cqw; }
+.cd-num, .cd-sep {
   font-family: "Cinzel", serif;
   font-weight: 700;
-  font-size: 12cqw;
+  font-size: 11cqw;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  padding: 0 1cqw;
-  --shine-delay: .4s;
+  letter-spacing: .02em;
 }
-.countdown__nums i { font-style: normal; margin: 0 .1cqw; }
-.countdown__nums span { display: inline-block; width: 1.42em; text-align: center; }
-.countdown__labels {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  width: 100%;
-  font-size: 4.2cqw;
-  margin-top: .6cqw;
-}
+.cd-num { --shine-delay: .4s; }
+.cd-sep { padding: 0; transform: translateY(-.6cqw); }
+.cd-lbl { font-size: 4.2cqw; margin-top: .8cqw; }
 
 /* ---------------- Niebla y rayos de luz ---------------- */
 .mist {
@@ -752,8 +752,10 @@ body::before {
   margin: -1px auto 0;
   container-type: inline-size;
   z-index: 4;
+  overflow-x: clip;
 }
-.extra > .scene--venue { background: #06141c; }
+.extra > .scene--venue, .extra > .scene--info { background: transparent; }
+.extra { background: linear-gradient(to bottom, transparent 0, transparent 120cqw, #06141c 160cqw); }
 .scene { position: relative; z-index: 1; isolation: isolate; }
 /* Velo que funde cada escena con la siguiente (sin cortes) */
 .scene::after {
@@ -769,8 +771,7 @@ body::before {
 }
 .scene--venue::after {
   background: linear-gradient(to bottom,
-    #06141c 0%, rgba(6, 20, 28, .6) 12%, rgba(6, 20, 28, .3) 30%,
-    rgba(6, 20, 28, .4) 70%, rgba(6, 20, 28, .85) 90%, #06141c 100%);
+    transparent 0%, rgba(6, 20, 28, .35) 20%, rgba(6, 20, 28, .3) 50%, rgba(6, 20, 28, .45) 85%, transparent 100%);
 }
 .scene > *:not(.scene__bg) { position: relative; z-index: 1; }
 .scene > .mist { position: absolute; }
@@ -931,9 +932,14 @@ body::before {
 .mist--photo { top: 80%; opacity: .45; z-index: 2 !important; }
 
 /* Recepción */
-.scene--venue { min-height: calc(100cqw * 2045 / 1080); }
+.scene--venue, .scene--info { margin-top: -16cqw; }
+/* fondos de cada escena con bordes desvanecidos: se superponen sin corte */
+.extra .scene__bg {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
 .venue {
-  padding: 14cqw 0 18cqw;
+  padding: 18cqw 0 16cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -992,10 +998,10 @@ body::before {
 .map__window {
   position: absolute;
   z-index: 1;
-  top: 19%;
-  bottom: 7.5%;
-  left: 9%;
-  right: 9%;
+  top: 15%;
+  bottom: 6.8%;
+  left: 8.4%;
+  right: 8.4%;
   overflow: hidden;
   border-radius: 1cqw;
   /* mapa decorativo de respaldo mientras carga el mapa real */
@@ -1111,14 +1117,14 @@ body::before {
 /* =========================================================
    Vestimenta · Asistencia · Lluvia de sobres
    ========================================================= */
-.extra > .scene--info { background: #06141c; }
+
 .scene--info .scene__bg { object-position: 50% 0; opacity: .55; }
 .scene--info::after {
   background: linear-gradient(to bottom,
-    #06141c 0%, rgba(6, 20, 28, .55) 10%, rgba(6, 20, 28, .45) 50%, rgba(6, 20, 28, .8) 90%, #06141c 100%);
+    transparent 0%, rgba(6, 20, 28, .4) 15%, rgba(6, 20, 28, .4) 85%, transparent 100%);
 }
 .info {
-  padding: 8cqw 0 22cqw;
+  padding: 20cqw 0 22cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1134,9 +1140,9 @@ body::before {
 .info__title {
   font-family: "Pinyon Script", cursive;
   font-weight: normal;
-  font-size: 15cqw;
-  line-height: 1.2;
-  padding: 0 5cqw;
+  font-size: 12.5cqw;
+  line-height: 1.25;
+  padding: 0 3cqw;
 }
 
 /* Código de vestimenta: "Gala" dentro del marco dorado */

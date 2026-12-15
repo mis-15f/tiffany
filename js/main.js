@@ -302,7 +302,7 @@
       entries.forEach((e) => e.target.classList.toggle("anim-paused", !e.isIntersecting));
     }, { rootMargin: "150px 0px" });
     document.querySelectorAll(
-      ".shine, .gold-png, .mist, .rays, .calendar, .countdown, .gcal-btn, .silhouette, .silhouette-halo, .tap-hint, .map, .divider, .envelopes"
+      ".shine, .gold-png, .mist, .rays, .calendar, .gcal-btn, .silhouette, .silhouette-halo, .tap-hint, .map, .divider, .envelopes"
     ).forEach((el) => pauseIO.observe(el));
   }
 
