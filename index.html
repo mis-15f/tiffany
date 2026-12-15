@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mis XI · Tiffany Mariana</title>
+  <meta name="description" content="Invitación de Tiffany Mariana · 21 de marzo de 2027" />
+  <meta name="theme-color" content="#06141c" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=Pinyon+Script&family=Montserrat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/fondo.webp" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ===== Pantalla de entrada (solo aparece si el navegador bloquea el autoplay) ===== -->
+  <div id="intro" class="intro" hidden>
+    <div class="intro__inner">
+      <p class="intro__xv gold-silver">Mis XI</p>
+      <p class="intro__name gold-text">Tiffany Mariana</p>
+      <button class="intro__btn" type="button" id="introBtn">
+        <span class="intro__seal">✦</span>
+        Toca para abrir tu invitación
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== Reproductor flotante ===== -->
+  <div class="player" id="player" aria-label="Reproductor de música">
+    <button class="player__btn" id="playBtn" type="button" aria-label="Reproducir">
+      <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+      <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+    </button>
+    <div class="player__track">
+      <input class="player__seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Posición de la canción" />
+      <div class="player__times">
+        <span id="tCur">00:00</span>
+        <span id="tLeft">-00:00</span>
+      </div>
+    </div>
+    <div class="player__disc" id="disc" aria-hidden="true">
+      <div class="disc__label"></div>
+    </div>
+    <audio id="audio" src="assets/cancion.mp3" preload="auto" loop></audio>
+  </div>
+
+  <!-- ===== Capas mágicas (luciérnagas, destellos, niebla) ===== -->
+  <canvas id="magic" class="magic" aria-hidden="true"></canvas>
+
+  <!-- ===== Invitación ===== -->
+  <main class="stage" id="stage">
+    <img class="stage__bg" src="assets/fondo.webp" alt="" />
+    <div class="mist mist--1" aria-hidden="true"></div>
+    <div class="mist mist--2" aria-hidden="true"></div>
+    <div class="rays" aria-hidden="true"></div>
+
+    <!-- Título -->
+    <header class="title reveal" style="--top:6.3%">
+      <h1>
+        <span class="title__xv gold-silver shine">Mis XI</span>
+        <span class="title__name gold-text shine">Tiffany</span>
+        <span class="title__name title__name--2 gold-text shine">Mariana</span>
+      </h1>
+    </header>
+
+    <!-- Marco con mensaje -->
+    <section class="frame frame--msg reveal" style="--top:28.9%">
+      <div class="frame__img gold-png">
+        <img src="assets/marco-mensaje.png" alt="" />
+      </div>
+      <p class="frame__msg">
+        Porque esta noche es muy especial para mí, quiero compartirla con las
+        personas que llevo en el corazón… ¡Tú! eres una de ellas y quisiera que
+        estés presente en una de las noches más inolvidables de mi vida.
+      </p>
+    </section>
+
+    <!-- Padres -->
+    <section class="parents" style="--top:41.6%">
+      <p class="small-text reveal">Con el amor de mis padres</p>
+      <h2 class="parents__names gold-text shine reveal">
+        <span>Deisy</span>
+        <span>Avellaneda</span>
+        <span class="amp">&amp;</span>
+        <span>Jorge</span>
+        <span>Aguirre</span>
+      </h2>
+      <p class="small-text reveal">Tenemos el honor de<br />invitarlos</p>
+      <p class="small-text reveal">a compartir con nosotros<br />esta noche tan especial</p>
+    </section>
+
+    <!-- Marco con fecha -->
+    <section class="frame frame--date reveal" style="--top:66.15%">
+      <div class="frame__img gold-png">
+        <img src="assets/marco-fecha.png" alt="" />
+      </div>
+      <div class="date">
+        <span class="date__month gold-text shine">Marzo</span>
+        <span class="date__day gold-text shine">21</span>
+        <span class="date__year gold-text shine">2027</span>
+      </div>
+    </section>
+
+    <!-- Calendario -->
+    <section class="calendar reveal" style="--top:74.2%" aria-label="Calendario marzo 2027">
+      <h3 class="calendar__title">MARZO 2027</h3>
+      <div class="calendar__grid" id="calGrid"></div>
+    </section>
+
+    <!-- Hora y cuenta regresiva -->
+    <section class="time" style="--top:85.4%">
+      <p class="time__hour gold-text shine reveal">5:00 PM</p>
+      <p class="small-text time__label reveal">FALTAN:</p>
+      <div class="countdown reveal" id="countdown">
+        <div class="countdown__nums gold-text shine">
+          <span id="cdD">00</span><i>:</i><span id="cdH">00</span><i>:</i><span id="cdM">00</span>
+        </div>
+        <div class="countdown__labels small-text">
+          <span>DÍAS</span><span>HORAS</span><span>MIN</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

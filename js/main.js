@@ -1,0 +1,324 @@
+/* =========================================================
+   Invitación Mis XI · Tiffany Mariana
+   ========================================================= */
+(() => {
+  "use strict";
+
+  const EVENT_DATE = new Date(2027, 2, 21, 17, 0, 0); // 21 marzo 2027, 5:00 PM (hora local)
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------------- Reproductor ---------------- */
+  const audio  = document.getElementById("audio");
+  const player = document.getElementById("player");
+  const playBtn = document.getElementById("playBtn");
+  const seek   = document.getElementById("seek");
+  const tCur   = document.getElementById("tCur");
+  const tLeft  = document.getElementById("tLeft");
+  const intro  = document.getElementById("intro");
+  const introBtn = document.getElementById("introBtn");
+  let seeking = false;
+
+  audio.volume = 0.8;
+
+  const fmt = (s) => {
+    if (!isFinite(s) || s < 0) s = 0;
+    const m = Math.floor(s / 60);
+    const ss = Math.floor(s % 60);
+    return String(m).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+  };
+
+  function renderTime() {
+    const d = audio.duration || 0;
+    const c = audio.currentTime || 0;
+    if (!seeking) seek.value = d ? Math.round((c / d) * 1000) : 0;
+    seek.style.setProperty("--p", (seek.value / 10) + "%");
+    tCur.textContent = fmt(c);
+    tLeft.textContent = "-" + fmt(d - c);
+  }
+
+  function setPlayingUI(on) {
+    player.classList.toggle("is-playing", on);
+    playBtn.setAttribute("aria-label", on ? "Pausar" : "Reproducir");
+  }
+
+  audio.addEventListener("play", () => setPlayingUI(true));
+  audio.addEventListener("pause", () => setPlayingUI(false));
+  audio.addEventListener("timeupdate", renderTime);
+  audio.addEventListener("loadedmetadata", renderTime);
+
+  playBtn.addEventListener("click", () => {
+    userStarted = true;
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
+  });
+
+  seek.addEventListener("input", () => {
+    seeking = true;
+    const d = audio.duration || 0;
+    seek.style.setProperty("--p", (seek.value / 10) + "%");
+    tCur.textContent = fmt((seek.value / 1000) * d);
+    tLeft.textContent = "-" + fmt(d - (seek.value / 1000) * d);
+  });
+  seek.addEventListener("change", () => {
+    const d = audio.duration || 0;
+    if (d) audio.currentTime = (seek.value / 1000) * d;
+    seeking = false;
+  });
+
+  /* Autoplay: se intenta al cargar. Si el navegador lo bloquea (lo normal en
+     celulares), aparece la pantalla de entrada y la música empieza con el
+     primer toque en cualquier parte. */
+  let userStarted = false;
+
+  function openInvitation() {
+    if (!intro.hidden) {
+      intro.classList.add("is-leaving");
+      setTimeout(() => { intro.hidden = true; }, 1100);
+    }
+    startReveals();
+  }
+
+  function tryPlay() {
+    return audio.play().then(() => true).catch(() => false);
+  }
+
+  function firstGesture(e) {
+    if (e && e.target && player.contains(e.target)) { removeGestureListeners(); openInvitation(); return; }
+    removeGestureListeners();
+    if (!userStarted && audio.paused) tryPlay();
+    openInvitation();
+  }
+  const gestureEvents = ["pointerdown", "touchend", "keydown", "click"];
+  function removeGestureListeners() {
+    gestureEvents.forEach((ev) => document.removeEventListener(ev, firstGesture, true));
+  }
+
+  tryPlay().then((ok) => {
+    if (ok) {
+      openInvitation();
+    } else {
+      intro.hidden = false;
+      gestureEvents.forEach((ev) => document.addEventListener(ev, firstGesture, { capture: true, once: false }));
+    }
+  });
+  introBtn.addEventListener("click", firstGesture);
+
+  // Pausar si la pestaña queda oculta y reanudar al volver
+  let wasPlaying = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { wasPlaying = !audio.paused; audio.pause(); }
+    else if (wasPlaying) audio.play().catch(() => {});
+  });
+
+  /* ---------------- Calendario ---------------- */
+  const grid = document.getElementById("calGrid");
+  ["L", "M", "M", "J", "V", "S", "D"].forEach((d) => {
+    const el = document.createElement("span");
+    el.className = "dow";
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+  const year = EVENT_DATE.getFullYear(), month = EVENT_DATE.getMonth();
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7; // lunes = 0
+  const days = new Date(year, month + 1, 0).getDate();
+  for (let i = 0; i < offset; i++) grid.appendChild(document.createElement("span"));
+  for (let d = 1; d <= days; d++) {
+    const el = document.createElement("span");
+    el.className = "day" + (d === EVENT_DATE.getDate() ? " is-event" : "");
+    el.textContent = d;
+    grid.appendChild(el);
+  }
+
+  /* ---------------- Cuenta regresiva ---------------- */
+  const cd = {
+    d: document.getElementById("cdD"),
+    h: document.getElementById("cdH"),
+    m: document.getElementById("cdM"),
+  };
+  function setNum(el, v) {
+    const s = String(v).padStart(2, "0");
+    if (el.textContent !== s) {
+      el.textContent = s;
+      el.classList.remove("tick");
+      void el.offsetWidth;
+      el.classList.add("tick");
+    }
+  }
+  function updateCountdown() {
+    let diff = Math.max(0, EVENT_DATE - new Date());
+    const D = Math.floor(diff / 86400000); diff -= D * 86400000;
+    const H = Math.floor(diff / 3600000);  diff -= H * 3600000;
+    const M = Math.floor(diff / 60000);
+    setNum(cd.d, D); setNum(cd.h, H); setNum(cd.m, M);
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  /* ---------------- Aparición al hacer scroll ---------------- */
+  let revealsStarted = false;
+  function startReveals() {
+    if (revealsStarted) return;
+    revealsStarted = true;
+    const items = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("is-visible");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -5% 0px" });
+    items.forEach((el) => io.observe(el));
+  }
+
+  /* ---------------- Magia: luciérnagas, destellos y polvo dorado ---------------- */
+  const canvas = document.getElementById("magic");
+  const ctx = canvas.getContext("2d");
+  let W = 0, H = 0, DPR = 1;
+  const flies = [], stars = [], dust = [], bursts = [];
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // Sprite de brillo pre-renderizado (más eficiente que gradientes por cuadro)
+  function glowSprite(color, size) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g = c.getContext("2d");
+    const grd = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grd.addColorStop(0, "rgba(255,255,240,1)");
+    grd.addColorStop(0.12, color.replace("A", "0.95"));
+    grd.addColorStop(0.35, color.replace("A", "0.35"));
+    grd.addColorStop(1, color.replace("A", "0"));
+    g.fillStyle = grd;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+  const spriteFly  = glowSprite("rgba(214,255,120,A)", 64);
+  const spriteGold = glowSprite("rgba(255,214,120,A)", 64);
+  const spriteBlue = glowSprite("rgba(160,230,255,A)", 64);
+
+  const area = () => W * H;
+  const nFlies = Math.round(Math.min(46, Math.max(18, area() / 14000)));
+  for (let i = 0; i < nFlies; i++) {
+    flies.push({
+      x: rand(0, W), y: rand(0, H),
+      vx: rand(-.2, .2), vy: rand(-.2, .2),
+      a: rand(0, Math.PI * 2),          // dirección de vuelo
+      size: rand(10, 22),
+      phase: rand(0, Math.PI * 2),
+      speed: rand(.4, 1.1),             // velocidad de parpadeo
+      off: 0,                           // tiempo apagada
+      sprite: Math.random() < .78 ? spriteFly : spriteGold,
+    });
+  }
+  for (let i = 0; i < 40; i++) {
+    stars.push({ x: rand(0, W), y: rand(0, H), r: rand(.6, 1.8), phase: rand(0, 6.28), sp: rand(1, 3) });
+  }
+  for (let i = 0; i < 26; i++) {
+    dust.push({ x: rand(0, W), y: rand(-H, H), vy: rand(.15, .45), sway: rand(0, 6.28), size: rand(3, 7) });
+  }
+
+  // Ráfaga de destellos al tocar la pantalla
+  window.addEventListener("pointerdown", (e) => {
+    for (let i = 0; i < 16; i++) {
+      const ang = rand(0, Math.PI * 2), sp = rand(.6, 3);
+      bursts.push({
+        x: e.clientX, y: e.clientY, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - .6,
+        life: 1, size: rand(6, 14), sprite: Math.random() < .5 ? spriteGold : spriteBlue,
+      });
+    }
+  }, { passive: true });
+
+  function drawStar(x, y, r, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#fffbe6";
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 4); ctx.lineTo(x + r * .6, y - r * .6);
+    ctx.lineTo(x + r * 4, y); ctx.lineTo(x + r * .6, y + r * .6);
+    ctx.lineTo(x, y + r * 4); ctx.lineTo(x - r * .6, y + r * .6);
+    ctx.lineTo(x - r * 4, y); ctx.lineTo(x - r * .6, y - r * .6);
+    ctx.closePath(); ctx.fill();
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(50, now - last) / 16.67;
+    last = now;
+    const t = now / 1000;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+
+    // Luciérnagas: vuelo errante + se prenden y se apagan
+    for (const f of flies) {
+      f.a += rand(-.12, .12) * dt;
+      f.vx += Math.cos(f.a) * .02 * dt;
+      f.vy += Math.sin(f.a) * .02 * dt - .002 * dt;
+      f.vx *= .985; f.vy *= .985;
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      if (f.x < -30) f.x = W + 30; if (f.x > W + 30) f.x = -30;
+      if (f.y < -30) f.y = H + 30; if (f.y > H + 30) f.y = -30;
+
+      let b;
+      if (f.off > 0) { f.off -= dt / 60; b = 0; }
+      else {
+        f.phase += .03 * f.speed * dt;
+        b = Math.max(0, Math.sin(f.phase));
+        b = b * b * b;                         // pulso suave y luego apagado
+        if (f.phase > Math.PI * 2) {           // terminó un ciclo
+          f.phase -= Math.PI * 2;
+          if (Math.random() < .35) f.off = rand(.5, 3); // a veces se queda apagada un rato
+        }
+      }
+      if (b < .02) continue;
+      const s = f.size * (.7 + b * .6);
+      ctx.globalAlpha = b;
+      ctx.drawImage(f.sprite, f.x - s / 2, f.y - s / 2, s, s);
+    }
+
+    // Destellos de estrella que titilan
+    for (const s of stars) {
+      const a = Math.max(0, Math.sin(t * s.sp + s.phase));
+      if (a > .55) drawStar(s.x, s.y, s.r, (a - .55) * 1.8);
+      if (a < .02 && Math.random() < .02) { s.x = rand(0, W); s.y = rand(0, H); }
+    }
+
+    // Polvo dorado que cae lentamente
+    for (const d of dust) {
+      d.y += d.vy * dt;
+      d.sway += .02 * dt;
+      const x = d.x + Math.sin(d.sway) * 12;
+      if (d.y > H + 20) { d.y = -20; d.x = rand(0, W); }
+      ctx.globalAlpha = .35 + Math.sin(d.sway * 2) * .25;
+      ctx.drawImage(spriteGold, x - d.size / 2, d.y - d.size / 2, d.size, d.size);
+    }
+
+    // Ráfagas al tocar
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const p = bursts[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .03 * dt; p.vx *= .98;
+      p.life -= .018 * dt;
+      if (p.life <= 0) { bursts.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life;
+      const s = p.size * p.life;
+      ctx.drawImage(p.sprite, p.x - s / 2, p.y - s / 2, s, s);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    requestAnimationFrame(frame);
+  }
+  if (!reduceMotion) requestAnimationFrame(frame);
+})();
