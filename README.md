@@ -9,6 +9,7 @@ Sitio estático (HTML + CSS + JS, sin dependencias). Abrir `index.html` o subir 
 | `assets/logo.webp` | Logo "Mis XI Tiffany Mariana" (transparente) |
 | `assets/marco-mensaje.webp` | Marco dorado del mensaje (transparente) |
 | `assets/marco-fecha.webp` | Marco dorado de la fecha (transparente) |
+| `assets/foto-tiffany.webp` | Foto que se funde con el fondo después de la cuenta regresiva (provisional) |
 | `assets/cancion.mp3` | Canción: La Comarca (El Señor de los Anillos) |
 
 ## Datos editables
@@ -16,3 +17,4 @@ Sitio estático (HTML + CSS + JS, sin dependencias). Abrir `index.html` o subir 
 - Fecha/hora del evento y calendario: `EVENT_DATE` en `js/main.js`
 - Datos para Google Calendar / .ics (título, dirección, horario): objeto `EVENT` en `js/main.js`
 - Posición vertical de cada bloque: atributo `style="--top:…%"` en `index.html`
+- Ubicación de la recepción (texto o coordenadas exactas para el mapa, Google Maps, Waze y Apple Maps): objeto `VENUE` en `js/main.js`

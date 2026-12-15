@@ -161,6 +161,36 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
   document.querySelectorAll("[data-open-event]").forEach((b) => b.addEventListener("click", openModal));
 
+  /* ---------------- Ubicación de la recepción ---------------- */
+  // Si tienes el enlace exacto de Google Maps o las coordenadas, ponlas aquí:
+  const VENUE = {
+    query: "Arepas y Parrilla, Vía La Calera - Sopó Km 3.5, La Calera, Cundinamarca, Colombia",
+    lat: null,   // ej. 4.7412
+    lng: null,   // ej. -73.9601
+  };
+  const q = encodeURIComponent(VENUE.query);
+  const hasLL = VENUE.lat != null && VENUE.lng != null;
+  const ll = hasLL ? VENUE.lat + "," + VENUE.lng : "";
+  const MAPS = {
+    google: "https://www.google.com/maps/search/?api=1&query=" + (hasLL ? ll : q),
+    waze:   "https://waze.com/ul?" + (hasLL ? "ll=" + ll : "q=" + q) + "&navigate=yes",
+    apple:  "https://maps.apple.com/?" + (hasLL ? "daddr=" + ll : "daddr=" + q),
+  };
+  document.getElementById("mapFrame").src =
+    "https://maps.google.com/maps?q=" + (hasLL ? ll : q) + "&z=15&output=embed";
+  document.getElementById("gmapsBtn").href = MAPS.google;
+  document.getElementById("wazeBtn").href = MAPS.waze;
+  document.querySelectorAll("[data-maps]").forEach((a) => { a.href = MAPS[a.dataset.maps]; });
+
+  const mapsModal = document.getElementById("mapsModal");
+  document.querySelectorAll("[data-open-maps]").forEach((b) => b.addEventListener("click", () => {
+    mapsModal.hidden = false;
+    mapsModal.querySelector(".modal__close").focus();
+  }));
+  mapsModal.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => { mapsModal.hidden = true; }));
+  mapsModal.querySelectorAll("[data-maps]").forEach((a) => a.addEventListener("click", () => { mapsModal.hidden = true; }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") mapsModal.hidden = true; });
+
   /* ---------------- Calendario ---------------- */
   const grid = document.getElementById("calGrid");
   ["L", "M", "M", "J", "V", "S", "D"].forEach((d) => {
