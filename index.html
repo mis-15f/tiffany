@@ -50,6 +50,18 @@
     <audio id="audio" src="assets/cancion.mp3" preload="auto" loop></audio>
   </div>
 
+  <!-- ===== Botón flotante de sonido ===== -->
+  <button class="sound-fab" id="soundFab" type="button" aria-label="Activar música">
+    <span class="sound-fab__ring"></span>
+    <span class="sound-fab__ring sound-fab__ring--2"></span>
+    <svg class="sound-fab__off" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+      <path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span class="sound-fab__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="sound-fab__label">Activar música</span>
+  </button>
+
   <!-- ===== Capas mágicas (luciérnagas, destellos, niebla) ===== -->
   <canvas id="magic" class="magic" aria-hidden="true"></canvas>
 
