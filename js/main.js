@@ -36,17 +36,15 @@
     tLeft.textContent = "-" + fmt(d - c);
   }
 
-  const fab = document.getElementById("soundFab");
+  const hint = document.getElementById("soundHint");
   function setPlayingUI(on) {
     player.classList.toggle("is-playing", on);
     playBtn.setAttribute("aria-label", on ? "Pausar" : "Reproducir");
-    fab.classList.toggle("is-playing", on);
-    fab.setAttribute("aria-label", on ? "Pausar música" : "Activar música");
+    hint.classList.toggle("is-hidden", on);
   }
-  fab.addEventListener("click", () => {
+  hint.addEventListener("click", () => {
     userStarted = true;
-    if (audio.paused) audio.play().catch(() => {});
-    else audio.pause();
+    audio.play().catch(() => {});
   });
 
   audio.addEventListener("play", () => setPlayingUI(true));
@@ -91,7 +89,7 @@
   }
 
   function firstGesture(e) {
-    if (e && e.target && (player.contains(e.target) || fab.contains(e.target))) { removeGestureListeners(); openInvitation(); return; }
+    if (e && e.target && (player.contains(e.target) || hint.contains(e.target))) { removeGestureListeners(); openInvitation(); return; }
     removeGestureListeners();
     if (!userStarted && audio.paused) tryPlay();
     openInvitation();
