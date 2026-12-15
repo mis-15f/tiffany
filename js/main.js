@@ -165,8 +165,9 @@
   const sil = document.getElementById("silhouette");
   const silPath = sil.querySelector(".spark-base");
   sil.addEventListener("click", (e) => {
-    sil.classList.remove("is-magic"); void sil.offsetWidth; sil.classList.add("is-magic");
-    clearTimeout(sil._t); sil._t = setTimeout(() => sil.classList.remove("is-magic"), 1700);
+    const halo = document.getElementById("halo");
+    [sil, halo].forEach((el) => { el.classList.remove("is-magic"); void el.offsetWidth; el.classList.add("is-magic"); });
+    clearTimeout(sil._t); sil._t = setTimeout(() => { sil.classList.remove("is-magic"); halo.classList.remove("is-magic"); }, 1700);
     // destellos desde todo el contorno
     const svg = sil.querySelector("svg");
     const r = svg.getBoundingClientRect();
@@ -176,8 +177,7 @@
       const pt = silPath.getPointAtLength((len * i) / 26 + Math.random() * 20);
       setTimeout(() => sparkleBurst(r.left + pt.x * sx, r.top + pt.y * sy, 5), i * 25);
     }
-    const hint = document.querySelector(".silhouette__hint");
-    if (hint) hint.style.display = "none";
+    document.getElementById("tapHint").classList.add("is-hidden");
   });
 
   /* ---------------- Ubicación de la recepción ---------------- */
@@ -249,12 +249,7 @@
   };
   function setNum(el, v) {
     const s = String(v).padStart(2, "0");
-    if (el.textContent !== s) {
-      el.textContent = s;
-      el.classList.remove("tick");
-      void el.offsetWidth;
-      el.classList.add("tick");
-    }
+    if (el.textContent !== s) el.textContent = s;
   }
   function updateCountdown() {
     let diff = Math.max(0, EVENT_DATE - new Date());
@@ -292,6 +287,16 @@
     items.forEach((el) => io.observe(el));
   }
 
+  /* ---------------- Rendimiento: pausar animaciones fuera de pantalla ---------------- */
+  if ("IntersectionObserver" in window) {
+    const pauseIO = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle("anim-paused", !e.isIntersecting));
+    }, { rootMargin: "150px 0px" });
+    document.querySelectorAll(
+      ".shine, .gold-png, .mist, .rays, .calendar, .countdown, .gcal-btn, .silhouette, .silhouette-halo, .tap-hint, .map, .divider"
+    ).forEach((el) => pauseIO.observe(el));
+  }
+
   /* ---------------- Magia: luciérnagas, destellos y polvo dorado ---------------- */
   const canvas = document.getElementById("magic");
   const ctx = canvas.getContext("2d");
@@ -299,13 +304,14 @@
   const flies = [], stars = [], dust = [], bursts = [];
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * DPR; canvas.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   resize();
-  window.addEventListener("resize", resize);
+  let rzT;
+  window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(resize, 150); });
 
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -328,7 +334,7 @@
   const spriteBlue = glowSprite("rgba(160,230,255,A)", 64);
 
   const area = () => W * H;
-  const nFlies = Math.round(Math.min(46, Math.max(18, area() / 14000)));
+  const nFlies = Math.round(Math.min(34, Math.max(16, area() / 16000)));
   for (let i = 0; i < nFlies; i++) {
     flies.push({
       x: rand(0, W), y: rand(0, H),
@@ -341,10 +347,10 @@
       sprite: Math.random() < .78 ? spriteFly : spriteGold,
     });
   }
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 28; i++) {
     stars.push({ x: rand(0, W), y: rand(0, H), r: rand(.6, 1.8), phase: rand(0, 6.28), sp: rand(1, 3) });
   }
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 18; i++) {
     dust.push({ x: rand(0, W), y: rand(-H, H), vy: rand(.15, .45), sway: rand(0, 6.28), size: rand(3, 7) });
   }
 
