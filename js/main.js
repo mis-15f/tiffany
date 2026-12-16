@@ -70,16 +70,55 @@
      primer toque en cualquier parte. */
   let userStarted = false;
 
+  /* Entrada: la portada se abre como un portal de luz dorada desde el
+     botón; la invitación aparece detrás con un leve acercamiento */
   function openInvitation() {
-    if (!intro.hidden) {
-      // 1) el logo de la portada se desvanece rápido, 2) se va la portada,
-      // 3) recién entonces aparece el logo de la invitación (sin superponerse)
-      intro.classList.add("is-leaving");
-      setTimeout(() => { intro.hidden = true; }, 1000);
-      setTimeout(startReveals, 750);
-    } else {
-      startReveals();
-    }
+    if (intro.hidden) { startReveals(); return; }
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const b = introBtn.getBoundingClientRect();
+    const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const W = innerWidth, H = innerHeight;
+    const maxR = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 40;
+
+    intro.style.setProperty("--cx", cx + "px");
+    intro.style.setProperty("--cy", cy + "px");
+    intro.classList.add("is-opening");
+    document.body.classList.add("is-entering");
+
+    // Anillo de luz que se expande
+    const ring = document.createElement("div");
+    ring.className = "portal-ring";
+    ring.style.left = cx + "px";
+    ring.style.top = cy + "px";
+    ring.style.setProperty("--size", maxR * 2 + "px");
+    document.body.appendChild(ring);
+    // Destello central
+    const flash = document.createElement("div");
+    flash.className = "portal-flash";
+    flash.style.left = cx + "px";
+    flash.style.top = cy + "px";
+    document.body.appendChild(flash);
+
+    sparkleBurst(cx, cy, 70);
+    setTimeout(() => sparkleBurst(cx, cy, 40), 300);
+
+    const dur = reduce ? 10 : 1300, delay = reduce ? 0 : 250;
+    const t0 = performance.now() + delay;
+    const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    (function step(now) {
+      const t = Math.min(1, Math.max(0, (now - t0) / dur));
+      intro.style.setProperty("--r", (ease(t) * maxR).toFixed(1) + "px");
+      if (t < 1) requestAnimationFrame(step);
+      else {
+        intro.hidden = true;
+        intro.classList.remove("is-opening");
+        ring.remove();
+        flash.remove();
+        document.body.classList.remove("is-entering");
+      }
+    })(performance.now());
+
+    setTimeout(startReveals, reduce ? 0 : 900);
   }
 
   function tryPlay() {

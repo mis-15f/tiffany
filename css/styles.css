@@ -598,8 +598,6 @@ body::before {
   background:
     radial-gradient(80% 60% at 50% 40%, rgba(20, 60, 75, .75), rgba(2, 8, 12, .96)),
     url("../assets/fondo-1.webp") center top / cover;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
   transition: opacity 1.1s ease, visibility 1.1s;
   container-type: inline-size;
 }
@@ -1705,4 +1703,72 @@ a[x-apple-data-detectors], a[href^="tel"]:not(.rsvp__btn) {
 @keyframes scrollGlow {
   0%, 100% { box-shadow: 0 0 0 0 rgba(243, 214, 139, .55), 0 4px 14px rgba(0, 0, 0, .6); }
   50% { box-shadow: 0 0 18px 4px rgba(243, 214, 139, .55), 0 4px 14px rgba(0, 0, 0, .6); }
+}
+
+/* =========================================================
+   Entrada a la invitación: portal de luz dorada
+   ========================================================= */
+.intro.is-opening {
+  --r: 0px;
+  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--r), #000 calc(var(--r) + 3px));
+  mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--r), #000 calc(var(--r) + 3px));
+  pointer-events: none;
+}
+.intro.is-opening .intro__inner {
+  animation: none;
+  opacity: 0;
+  transform: scale(.9);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.portal-ring {
+  position: fixed;
+  z-index: 101;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  border: 3px solid #ffe9a8;
+  box-shadow:
+    0 0 18px 6px rgba(243, 214, 139, .8),
+    inset 0 0 18px 6px rgba(243, 214, 139, .6);
+  pointer-events: none;
+  transform: scale(0);
+  animation: portalRing 1.3s cubic-bezier(.65, 0, .35, 1) .25s forwards;
+}
+@keyframes portalRing {
+  0%   { transform: scale(0); opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.portal-flash {
+  position: fixed;
+  z-index: 102;
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 236, 170, .9) 18%, rgba(243, 214, 139, .35) 45%, transparent 70%);
+  animation: portalFlash .9s ease-out forwards;
+}
+@keyframes portalFlash {
+  0%   { transform: scale(.2); opacity: 0; }
+  25%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+/* La invitación aparece detrás con un leve acercamiento */
+body.is-entering .magic { z-index: 103; }
+body.is-entering .stage {
+  transform-origin: 50% 15vh;
+  animation: stageEnter 1.6s cubic-bezier(.2, .8, .2, 1) .2s both;
+}
+@keyframes stageEnter {
+  from { transform: scale(1.12); }
+  to   { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-ring, .portal-flash { display: none; }
+  body.is-entering .magic { z-index: 103; }
+body.is-entering .stage {
+  transform-origin: 50% 15vh; animation: none; }
 }
