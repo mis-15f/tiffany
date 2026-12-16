@@ -1597,23 +1597,6 @@ a[x-apple-data-detectors], a[href^="tel"]:not(.rsvp__btn) {
 /* =========================================================
    Aviso de sonido: texto sencillo abajo, se oculta al sonar
    ========================================================= */
-.sound-hint {
-  position: fixed;
-  left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  z-index: 60;
-  transform: translateX(-50%);
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(6, 20, 28, .82);
-  color: #fbe7b0;
-  font-family: "Montserrat", sans-serif;
-  font-size: 13px;
-  cursor: pointer;
-  transition: opacity .4s, visibility .4s;
-}
-.sound-hint.is-hidden { opacity: 0; visibility: hidden; }
 
 /* =========================================================
    Entrada del logo: se abre en un círculo de luz dorada
@@ -1664,55 +1647,62 @@ a[x-apple-data-detectors], a[href^="tel"]:not(.rsvp__btn) {
 .scroll-hint {
   position: fixed;
   left: 50%;
-  bottom: calc(62px + env(safe-area-inset-bottom));
+  bottom: calc(26px + env(safe-area-inset-bottom));
   z-index: 59;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
   transform: translateX(-50%);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
   transition: opacity .6s, visibility .6s;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, .9);
 }
 .scroll-hint.is-on { opacity: 1; visibility: visible; }
 .scroll-hint__text {
   font-family: "Montserrat", sans-serif;
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: 600;
   letter-spacing: .08em;
-  color: #fbe7b0;
+  text-transform: uppercase;
+  color: #fff3cf;
   white-space: nowrap;
-  padding: 5px 14px;
+  padding: 11px 22px;
   border-radius: 999px;
-  background: rgba(6, 20, 28, .78);
+  border: 1.5px solid #e9c46a;
+  background: linear-gradient(180deg, rgba(10, 34, 44, .94), rgba(4, 16, 22, .94));
+  text-shadow: 0 0 8px rgba(243, 214, 139, .6);
+  animation: scrollGlow 1.6s ease-in-out infinite;
 }
 .scroll-hint__chev {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  padding-top: 6px;
+  width: 52px;
+  height: 52px;
+  padding-top: 8px;
   border-radius: 50%;
-  border: 1px solid rgba(243, 214, 139, .55);
-  background: rgba(6, 20, 28, .72);
-  animation: scrollBounce 1.6s ease-in-out infinite;
+  border: 1.5px solid #e9c46a;
+  background: rgba(4, 16, 22, .9);
+  animation: scrollBounce 1.6s ease-in-out infinite, scrollGlow 1.6s ease-in-out infinite;
 }
 .scroll-hint__chev i {
   display: block;
-  width: 11px;
-  height: 11px;
-  margin-top: -5px;
-  border-right: 2.5px solid #f3d68b;
-  border-bottom: 2.5px solid #f3d68b;
+  width: 15px;
+  height: 15px;
+  margin-top: -7px;
+  border-right: 3px solid #f3d68b;
+  border-bottom: 3px solid #f3d68b;
   transform: rotate(45deg);
-  filter: drop-shadow(0 0 4px rgba(243, 214, 139, .7));
 }
 .scroll-hint__chev i:nth-child(2) { opacity: .55; }
 @keyframes scrollBounce {
-  0%, 100% { transform: translateY(0); opacity: .75; }
-  50% { transform: translateY(9px); opacity: 1; }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(10px); }
+}
+@keyframes scrollGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 214, 139, .55), 0 4px 14px rgba(0, 0, 0, .6); }
+  50% { box-shadow: 0 0 18px 4px rgba(243, 214, 139, .55), 0 4px 14px rgba(0, 0, 0, .6); }
 }

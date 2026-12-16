@@ -36,16 +36,10 @@
     tLeft.textContent = "-" + fmt(d - c);
   }
 
-  const hint = document.getElementById("soundHint");
   function setPlayingUI(on) {
     player.classList.toggle("is-playing", on);
     playBtn.setAttribute("aria-label", on ? "Pausar" : "Reproducir");
-    hint.classList.toggle("is-hidden", on);
   }
-  hint.addEventListener("click", () => {
-    userStarted = true;
-    audio.play().catch(() => {});
-  });
 
   audio.addEventListener("play", () => setPlayingUI(true));
   audio.addEventListener("pause", () => setPlayingUI(false));
@@ -93,7 +87,7 @@
   }
 
   function firstGesture(e) {
-    if (e && e.target && (player.contains(e.target) || hint.contains(e.target))) { removeGestureListeners(); openInvitation(); return; }
+    if (e && e.target && player.contains(e.target)) { removeGestureListeners(); openInvitation(); return; }
     removeGestureListeners();
     if (!userStarted && audio.paused) tryPlay();
     openInvitation();
