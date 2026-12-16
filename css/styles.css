@@ -223,9 +223,9 @@ body::before {
   justify-content: center;
   text-align: center;
   font-family: "Montserrat", sans-serif;
-  font-size: 4.75vw;
-  font-size: 4.75cqw;
-  line-height: 1.32;
+  font-size: 3.95vw;
+  font-size: 3.95cqw;
+  line-height: 1.26;
   color: #fff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
 }
