@@ -1237,9 +1237,10 @@ body::before {
 .dress__gala {
   font-family: "Cinzel Decorative", "Cinzel", serif;
   font-weight: 700;
-  font-size: 15vw;
-  font-size: 15cqw;
-  line-height: 1;
+  font-size: 9.5vw;
+  font-size: 9.5cqw;
+  line-height: 1.05;
+  text-align: center;
   --shine-delay: .4s;
 }
 
@@ -1545,9 +1546,10 @@ body::before {
 .thanks__title {
   font-family: "Pinyon Script", cursive;
   font-weight: normal;
-  font-size: 26vw;
-  font-size: 26cqw;
+  font-size: 17vw;
+  font-size: 17cqw;
   line-height: 1.2;
+  white-space: nowrap;
   padding: 0 6vw;
   padding: 0 6cqw;
 }
