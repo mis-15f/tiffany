@@ -1655,3 +1655,62 @@ a[x-apple-data-detectors], a[href^="tel"]:not(.rsvp__btn) {
 @media (prefers-reduced-motion: reduce) {
   .title.reveal.is-visible, .title.reveal.is-visible::before { animation: none; }
 }
+
+/* =========================================================
+   Señal "Desliza hacia abajo" (primera pantalla)
+   ========================================================= */
+.scroll-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(62px + env(safe-area-inset-bottom));
+  z-index: 59;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s, visibility .6s;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .9);
+}
+.scroll-hint.is-on { opacity: 1; visibility: visible; }
+.scroll-hint__text {
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+  letter-spacing: .08em;
+  color: #fbe7b0;
+  white-space: nowrap;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(6, 20, 28, .78);
+}
+.scroll-hint__chev {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding-top: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(243, 214, 139, .55);
+  background: rgba(6, 20, 28, .72);
+  animation: scrollBounce 1.6s ease-in-out infinite;
+}
+.scroll-hint__chev i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  margin-top: -5px;
+  border-right: 2.5px solid #f3d68b;
+  border-bottom: 2.5px solid #f3d68b;
+  transform: rotate(45deg);
+  filter: drop-shadow(0 0 4px rgba(243, 214, 139, .7));
+}
+.scroll-hint__chev i:nth-child(2) { opacity: .55; }
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); opacity: .75; }
+  50% { transform: translateY(9px); opacity: 1; }
+}

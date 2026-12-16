@@ -352,9 +352,28 @@
 
   /* ---------------- Aparición al hacer scroll ---------------- */
   let revealsStarted = false;
+  /* Señal de "desliza hacia abajo": aparece tras la entrada del logo
+     y se va en cuanto la persona baja un poco */
+  function showScrollHint() {
+    const sh = document.getElementById("scrollHint");
+    if (!sh || window.scrollY > 60) return;
+    const hide = () => {
+      if (window.scrollY > 60) {
+        sh.classList.remove("is-on");
+        window.removeEventListener("scroll", hide);
+      }
+    };
+    setTimeout(() => {
+      if (window.scrollY > 60) return;
+      sh.classList.add("is-on");
+      window.addEventListener("scroll", hide, { passive: true });
+    }, 1800);
+  }
+
   function startReveals() {
     if (revealsStarted) return;
     revealsStarted = true;
+    showScrollHint();
     const items = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
       items.forEach((el) => el.classList.add("is-visible"));
