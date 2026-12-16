@@ -4,6 +4,14 @@
 (() => {
   "use strict";
 
+  /* Al refrescar, empezar siempre desde arriba (el navegador no
+     restaura la posición anterior) */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const toTop = () => window.scrollTo(0, 0);
+  toTop();
+  window.addEventListener("load", toTop);
+  window.addEventListener("pageshow", (e) => { if (e.persisted) toTop(); });
+
   const EVENT_DATE = new Date(2027, 2, 21, 17, 0, 0); // 21 marzo 2027, 5:00 PM (hora local)
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
